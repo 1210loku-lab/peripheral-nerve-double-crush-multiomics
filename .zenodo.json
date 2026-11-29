@@ -1,0 +1,11 @@
+{
+  "title": "Code and summary tables: Compartment-resolved Schwann cell remodeling and tibial-nerve eGenes nominate a molecular substrate for double-crush vulnerability",
+  "upload_type": "software",
+  "description": "Reproducible R and Python analysis scripts and summary CSV tables integrating human chronic nerve compression RNA-seq (GSE250152), human sural nerve snRNA-seq (GSE285983), FinnGen R12 CTS/DPN GWAS, and full-region GTEx v8 tibial-nerve cis-eQTL colocalization (QTD000286).",
+  "creators": [
+    {"name": "Li, Mingyang", "orcid": "0000-0001-9283-4384", "affiliation": "Department of Neurosurgery, Third Affiliated Hospital of Sun Yat-Sen University"},
+    {"name": "Wang, Hui", "affiliation": "Department of Neurosurgery, Third Affiliated Hospital of Sun Yat-Sen University"}
+  ],
+  "license": "MIT",
+  "keywords": ["Schwann cells", "peripheral nerve compression", "diabetic polyneuropathy", "double-crush vulnerability", "colocalization", "single-nucleus RNA-seq"]
+}

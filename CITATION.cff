@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use these analysis scripts, please cite this repository and the accompanying manuscript."
+title: "Compartment-resolved Schwann cell remodeling and tibial-nerve eGenes nominate a molecular substrate for double-crush vulnerability"
+authors:
+  - family-names: Li
+    given-names: Mingyang
+    orcid: "https://orcid.org/0000-0001-9283-4384"
+  - family-names: Wang
+    given-names: Hui
+repository-code: "https://github.com/1210loku-lab/peripheral-nerve-double-crush-multiomics"
+license: MIT

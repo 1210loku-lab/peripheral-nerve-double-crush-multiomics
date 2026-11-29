@@ -1,0 +1,5 @@
+subset,n,rho,p_value,receiver_min_nuclei,method
+QC_n36,36,0.544144144144144,0.000729036525766529,10,Spearman's rank correlation rho
+QC_PNP_n32,32,0.362903225806452,0.0419187353025062,10,Spearman's rank correlation rho
+Raw_n37,37,0.42769084874348,0.00877845812310362,0,Spearman's rank correlation rho
+Raw_PNP_n33,33,0.248997326203209,0.161871291795214,0,Spearman's rank correlation rho
