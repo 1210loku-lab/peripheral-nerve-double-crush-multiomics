@@ -23,4 +23,8 @@ Reproducible analysis scripts and summary tables supporting the manuscript:
 MIT License (code). Original human datasets remain governed by their respective repository terms.
 
 ## Submission snapshot update (2026-11-30)
-The local submission snapshot includes the fixed-protocol 35-donor mySC permutation and receptor-adjusted incremental comparisons, aligned lead-variant/eGene reporting, and plot-only workflow/GA inserts. Existing statistical results are frozen. This snapshot matches the submission code/source-data archive. The repository contains analysis code and derived outputs from the public resources listed above; original raw data remain governed by their respective terms. A Zenodo DOI has not yet been registered.
+The local submission snapshot includes the fixed-protocol 35-donor mySC permutation and receptor-adjusted incremental comparisons, aligned lead-variant/eGene reporting, and plot-only workflow/GA inserts. Existing statistical results are frozen. This snapshot matches the submission code/source-data archive. The repository contains analysis code and derived outputs from the public resources listed above; original raw data remain governed by their respective terms. The v1.0.0 submission snapshot is archived at https://doi.org/10.5281/zenodo.24674305 (source commit 70278e2). This Concept DOI remains stable across future releases.
+
+## Cite the archived submission snapshot
+
+Li, M. and Wang, H. (2026). Code and summary tables: Compartment-resolved Schwann cell remodeling and tibial-nerve eGenes nominate a molecular substrate for double-crush vulnerability (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24674305

@@ -9,3 +9,6 @@ authors:
     given-names: Hui
 repository-code: "https://github.com/1210loku-lab/peripheral-nerve-double-crush-multiomics"
 license: MIT
+
+date-released: "2026-11-30"
+doi: "10.5281/zenodo.24674305"
