@@ -14,6 +14,16 @@ dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 # Numeric labels have exported CSV sources; no manuscript estimates here.
 ann <- fread(file.path(up_dir,"Figure_Annotation_Labels.csv"))
 ann_label <- function(k) {v<-ann[annotation_id==k,label];stopifnot(length(v)==1);gsub("\\n","\n",v,fixed=TRUE)}
+
+# Human gene/transcript symbols are set in italic Arial; cell states, pathways,
+# proteins, traits and numeric annotations stay roman.
+ital_gene <- function(g) paste0("italic(", g, ")")  # plotmath strings for parse=TRUE geoms
+ital_axis <- function(s) as.expression(lapply(s, function(x) bquote(italic(.(x)))))
+ital_axis_suffixed <- function(s) as.expression(lapply(s, function(x) {  # "GENE *", "GENE (locus)", "GENE [non-MHC]"
+  m <- regmatches(x, regexec("^(\\S+)(.*)$", x))[[1]]
+  if (grepl("[.,]", m[2])) bquote(.(x))  # accession-style tokens (e.g. U91328.19,U91328.21) stay roman
+  else bquote(italic(.(m[2]))*.(m[3]))
+}))
 lr_stats <- fread(file.path(PROJ,"results/phase2_strengthening/Argon_Check2_LR_Correlations_Summary.csv"))
 lr_tests <- fread(file.path(PROJ,"results/phase2_strengthening/Argon_Check2_Unilateral_Tests.csv"))
 paired_stats <- fread(file.path(PROJ,"results/phase2_strengthening/Schwann_4state_paired_stats.csv"))
@@ -42,7 +52,7 @@ save_fig <- function(plot_obj, name, w, h) {
   print(plot_obj)
   dev.off()
   if (grepl("^Fig[56]_",name)) {
-    helper <- readLines("./.agents/skills/nature-figure/scripts/panel_alignment.R")
+    helper <- readLines("code_support/panel_alignment.R")
     helper <- sub("grDevices::pdf(probe_path, width = width_in, height = height_in, useDingbats = FALSE)",
       'grDevices::quartz(type="pdf", file=probe_path, width=width_in, height=height_in, family="Arial")',helper,fixed=TRUE)
     # Resolve gtable null units against the actual device extent (convertWidth
@@ -57,9 +67,9 @@ save_fig <- function(plot_obj, name, w, h) {
     write_patchwork_panel_layout(plot_obj,file.path(fig_dir,paste0(name,".alignment.json")),w,h,
       exemptions=list(list(panels=if(grepl("^Fig5",name)) letters[1:5] else letters[1:6],checks="horizontal-gutter",reason="Mixed categorical gene labels, numeric axes and heatmap color key require different text gutters; equal plot widths and shared edges remain audited.")))
   }
-  ggsave(png_path, plot_obj, width = w, height = h, dpi = 300, bg = "white")
-  fwrite(data.table(figure=name,pdf=pdf_path,png=png_path,width_in=w,height_in=h,dpi=300L,device="macOS Quartz PDF; Arial",rendered_at=as.character(Sys.time())),file.path(up_dir,"Figure_Exports.csv"),append=file.exists(file.path(up_dir,"Figure_Exports.csv")))
-  cat(sprintf("Saved %s (Quartz PDF + 300 DPI PNG, %.1f x %.1f in)\n", name, w, h))
+  ggsave(png_path, plot_obj, width = w, height = h, dpi = 600, bg = "white")
+  fwrite(data.table(figure=name,pdf=pdf_path,png=png_path,width_in=w,height_in=h,dpi=600L,device="macOS Quartz PDF; Arial",rendered_at=as.character(Sys.time())),file.path(up_dir,"Figure_Exports.csv"),append=file.exists(file.path(up_dir,"Figure_Exports.csv")))
+  cat(sprintf("Saved %s (Quartz PDF + 600 DPI PNG, %.1f x %.1f in)\n", name, w, h))
 }
 
 # ==============================================================================
@@ -83,6 +93,7 @@ p1a <- ggplot(mk_dt, aes(x = Cluster, y = Gene, fill = Z_cap)) +
   geom_tile(color = "white", linewidth = 0.25) +
   scale_fill_gradient2(low = "#2471A3", mid = "white", high = "#B03A2E", midpoint = 0) +
   labs(title = sprintf("Human Sural Nerve Atlas (GSE285983, %s Nuclei)",format(sum(meta285$total_n),big.mark=",")), x = NULL, y = NULL, fill = "Row Z") +
+  scale_y_discrete(breaks = levels(mk_dt$Gene), labels = ital_axis(levels(mk_dt$Gene))) +
   theme_pub() + theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 6.8), legend.position = "right")
 
 # B: GSE250152 Volcano
@@ -96,7 +107,7 @@ p1b <- ggplot(res250, aes(x = log2FoldChange, y = neglog10q, color = sig)) +
   scale_color_manual(values = c("Up" = "#C0392B", "Down" = "#2471A3", "NS" = "grey82"), labels=c(Up=sprintf("Up (n=%s)",format(sum(res250$sig=="Up"),big.mark=",")),Down=sprintf("Down (n=%s)",format(sum(res250$sig=="Down"),big.mark=",")),NS="NS")) +
   geom_vline(xintercept = c(-0.5, 0.5), linetype = "dashed", linewidth = 0.3, color = "grey45") +
   geom_hline(yintercept = -log10(0.05), linetype = "dashed", linewidth = 0.3, color = "grey45") +
-  geom_label_repel(data = res250[gene %in% hl_g], aes(label = gene), size = 2.3, family = "Arial",
+  geom_label_repel(data = res250[gene %in% hl_g], aes(label = ital_gene(gene)), parse = TRUE, size = 2.3, family = "Arial",
                    color = "black", fill = scales::alpha("white", 0.88), label.size = 0.15,
                    label.padding = unit(0.12, "lines"), box.padding = 0.45, point.padding = 0.25,
                    force = 4, min.segment.length = 0, segment.color = "grey35", segment.size = 0.25,
@@ -158,7 +169,10 @@ p1f <- ggplot(sc_m, aes(x = stat250, y = stat_sc, color = grp)) +
   labs(title = "Schwann x Compression Concordance", x = "GSE250152 Wald z", y = "GSE285983 Schwann Wald z", color = NULL) +
   theme_pub() + theme(legend.position = "bottom")
 
-fig1 <- ((p1a | p1b | p1c) / (p1d | p1e | p1f)) + plot_layout(heights = c(1.15, 1.0)) + plot_annotation(tag_levels = "A")
+# free(p1a, side='l'): release A from the shared column so its long marker y-axis
+# no longer inherits D's wide compartment-label gutter (kills the left blank gap and
+# the A/D vertical misalignment).
+fig1 <- ((free(p1a, side = "l") | p1b | p1c) / (p1d | p1e | p1f)) + plot_layout(heights = c(1.15, 1.0)) + plot_annotation(tag_levels = "A")
 save_fig(fig1, "Fig1_Compartment_Specific_Convergence", 14.0, 8.6)
 
 # ==============================================================================
@@ -200,7 +214,7 @@ p2c <- ggplot(g3c, aes(x = lfc_unadj, y = lfc_adj, color = arm)) +
   geom_abline(slope = 1, intercept = 0, linetype = "dotted", color = "grey45") +
   geom_point(size = 2.0, alpha = 0.85) +
   geom_label_repel(data = g3c[gene %in% c("TGFBI","ETS1","CD109","CTSB","CTSS","FXYD6","CLCN2","PDK4")],
-                   aes(label = gene), size = 2.3, family = "Arial", color = "black",
+                   aes(label = ital_gene(gene)), parse = TRUE, size = 2.3, family = "Arial", color = "black",
                    fill = scales::alpha("white", 0.88), label.size = 0.15, label.padding = unit(0.10, "lines"),
                    box.padding = 0.45, point.padding = 0.25, force = 4, min.segment.length = 0,
                    segment.color = "grey40", segment.size = 0.25, show.legend = FALSE, seed = 42) +
@@ -214,7 +228,9 @@ se <- fread(file.path(up_dir, "GSE285983_Schwann_Essen_sensitivity.csv"))
 p2d <- ggplot(se, aes(x = stat_all37, y = stat_essen)) +
   geom_point(alpha = 0.2, size = 0.55, color = "#34495E") +
   geom_smooth(method = "lm", color = "#C0392B", linewidth = 0.6, se = FALSE) +
-  annotate("text", x = -5.5, y = 4.5, label = ann_label("Essen"),
+  # Panel title already reads "Single-Center Sensitivity (Essen, n=...)"; drop the
+  # duplicated title line carried inside the annotation label.
+  annotate("text", x = -5.5, y = 4.5, label = sub("\nSingle-Center Sensitivity.*", "", ann_label("Essen")),
            hjust = 0, size = 2.5, family = "Arial", fontface = "bold") +
   labs(title = sprintf("Single-Center Sensitivity (Essen, n=%d)",sum(meta285$center=="Essen")), x = "All-37 Schwann Wald z", y = "Essen-Only Schwann Wald z") +
   theme_pub()
@@ -255,7 +271,7 @@ p3a <- ggplot(c45, aes(x = lfc250, y = lfc_sc, color = Arm)) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "grey50") +
   geom_vline(xintercept = 0, linetype = "dashed", color = "grey50") +
   geom_point(size = 2.2, alpha = 0.85) +
-  geom_label_repel(data = c45[gene %in% lbl_clean], aes(label = gene), size = 2.4, family = "Arial",
+  geom_label_repel(data = c45[gene %in% lbl_clean], aes(label = ital_gene(gene)), parse = TRUE, size = 2.4, family = "Arial",
                    color = "black", fill = scales::alpha("white", 0.88), label.size = 0.15,
                    label.padding = unit(0.10, "lines"), box.padding = 0.5, point.padding = 0.25,
                    force = 5, min.segment.length = 0, segment.color = "grey40", segment.size = 0.25,
@@ -278,6 +294,7 @@ p3b <- ggplot(hm_l, aes(x = Sample, y = Gene, fill = Z_cap)) +
   geom_vline(xintercept = sum(m250$disease == "Compression") + 0.5, color = "black", linewidth = 0.6) +
   scale_fill_gradient2(low = "#2471A3", mid = "white", high = "#C0392B", midpoint = 0) +
   labs(title = "45-Gene Heatmap (GSE250152: Comp | Ctrl)", x = sprintf("Donors (%d Compression | %d Control)",sum(meta250$disease=="Compression"),sum(meta250$disease=="Control")), y = NULL, fill = "Row Z") +
+  scale_y_discrete(breaks = levels(hm_l$Gene), labels = ital_axis(levels(hm_l$Gene))) +
   theme_pub() + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), axis.text.y = element_text(size = 5.5))
 
 # C: 8-Signature Consensus Matrix (Paper 2 inspired!)
@@ -301,13 +318,17 @@ hall_m <- melt(hall_sig, id.vars = "pw_clean",
                variable.name = "Layer", value.name = "NES")
 hall_m[, Layer := factor(Layer, levels = c("NES_Compression_GSE250152","NES_Schwann_GSE285983","NES_mySC_GSE285983"),
                          labels = c("Comp","Schwann","mySC"))]
-hall_m[, pw_clean := factor(pw_clean, levels = hall_sig[order(NES_Compression_GSE250152), pw_clean])]
+# Wrap overly long Hallmark names onto <=2 clean lines so D's y labels stay narrow
+# and no longer inflate the gutter shared with A's y-axis title.
+hall_lvls <- hall_sig[order(NES_Compression_GSE250152), pw_clean]
+hall_lbl <- vapply(hall_lvls, function(x) paste(strwrap(x, width = 25), collapse = "\n"), character(1))
+hall_m[, pw_clean := factor(pw_clean, levels = hall_lvls, labels = hall_lbl)]
 p3d <- ggplot(hall_m, aes(x = Layer, y = pw_clean, fill = NES)) +
   geom_tile(color = "white", linewidth = 0.35) +
   geom_text(aes(label = sprintf("%.2f", NES)), size = 2.2, family = "Arial") +
   scale_fill_gradient2(low = "#2471A3", mid = "white", high = "#C0392B", midpoint = 0) +
   labs(title = "Concordant Hallmark Pathways", x = NULL, y = NULL, fill = "NES") +
-  theme_pub() + theme(axis.text.y = element_text(size = 6.8))
+  theme_pub() + theme(axis.text.y = element_text(size = 6.2, lineheight = 0.85))
 
 # E: Top Concordant Reactome Pathways (filtering non-relevant infectious/virus terms)
 reac <- fread(file.path(up_dir, "Reactome_concordant_pathways.csv"))
@@ -336,16 +357,18 @@ p3e <- ggplot(reac, aes(x = NES_SC, y = pw, size = abs(NES_Comp), color = -log10
        size = "|Comp NES|", color = "-log10(q)") +
   theme_pub() + theme(axis.text.y = element_text(size = 6.8))
 
-fig3 <- ((p3a | p3b | p3c) / (p3d | p3e)) + plot_layout(heights = c(1.15, 1.0)) + plot_annotation(tag_levels = "A")
+# free(p3a, side='l'): A's y-axis title 'log2FC (GSE285983 Schwann)' hugs A's own
+# ticks; the wrapped D pathway names keep the shared-row gutter minimal.
+fig3 <- ((free(p3a, side = "l") | p3b | p3c) / (p3d | p3e)) + plot_layout(heights = c(1.15, 1.0)) + plot_annotation(tag_levels = "A")
 save_fig(fig3, "Fig3_Core45_and_Hallmark_Pathways", 14.5, 9.2)
 
 # ==============================================================================
-# FIGURE 4 (5 panels A-E): Length-Matched 24-Cluster GWAS + Diagnostic Bias Audit + Overlap
+# FIGURE 4 (5 panels A-E): SNP-count-decile Matched 24-Cluster GWAS + Diagnostic Bias Audit + Overlap
 # ==============================================================================
 naive_dt <- fread(file.path(PROJ, "results/phase2_pillar2/Pillar2_24cluster_GWAS_enrichment.csv"))
 lc_dt    <- fread(file.path(PROJ, "results/phase2_pillar2/Pillar2_24cluster_GWAS_enrichment_LENGTH_CORRECTED.csv"))
 
-# A: Naive vs Length-Matched Z-score diagnostic scatter (methodological audit!)
+# A: Naive vs SNP-count-decile Matched Z-score diagnostic scatter (methodological audit!)
 diag_m <- merge(naive_dt[trait == "DPN_noMHC", .(cluster, Z_naive = z_score)],
                 lc_dt[trait == "DPN_noMHC_lenMatched", .(cluster, Z_matched = z_score)], by = "cluster")
 diag_c <- merge(naive_dt[trait == "CTS_noMHC", .(cluster, Z_naive = z_score)],
@@ -362,28 +385,28 @@ p4a <- ggplot(diag_all, aes(x = Z_naive, y = Z_matched, color = Trait)) +
                    box.padding = 0.45, point.padding = 0.25, force = 4, min.segment.length = 0,
                    segment.color = "grey45", segment.size = 0.25, max.overlaps = 20, show.legend = FALSE, seed = 42) +
   scale_color_manual(values = c("CTS (non-MHC)"="#C0392B","DPN (non-MHC)"="#2471A3")) +
-  labs(title = "Gene-Length Bias Audit (Naive vs Matched)", x = "Unadjusted EWCE Z-score",
-       y = "SNP-Decile Length-Matched Z-score", color = NULL) +
+  labs(title = "SNP-count-decile Bias Audit (Naive vs Matched)", x = "Unadjusted EWCE Z-score",
+       y = "SNP-count-decile Matched Z-score", color = NULL) +
   theme_pub() + theme(legend.position = "bottom")
 
-# B & C: Length-matched 24-cluster CTS & DPN
-cts_lc <- lc_dt[trait == "CTS_noMHC_lenMatched"][order(z_score)]
+# B & C: SNP-count-decile matched 24-cluster CTS & DPN
+symmetric <- fread(file.path(PROJ, "results/phase2_pillar2/Pillar2_24cluster_GWAS_enrichment_LD_BLOCK_SENSITIVITY.csv"))
+cts_lc <- symmetric[trait == "CTS" & model == "SNP_decile" & threshold == "p_adj_lt_0.005"][order(z_score)]
 cts_lc[, `:=`(cluster = factor(cluster, levels = cluster), sig = ifelse(bh_q <= 0.05, "BH q <= 0.05", "NS"))]
 p4b <- ggplot(cts_lc, aes(x = z_score, y = cluster, fill = sig)) +
   geom_col(width = 0.72) + geom_vline(xintercept = 0, linewidth = 0.35) +
   scale_fill_manual(values = c("BH q <= 0.05"="#C0392B","NS"="grey75")) +
-  labs(title = "CTS GWAS (Non-MHC, Length-Matched)", x = "Matched EWCE Z-score", y = NULL, fill = NULL) +
+  labs(title = "CTS: symmetric SNP-decile calibration", x = "Matched EWCE Z-score", y = NULL, fill = NULL) +
   theme_pub() + theme(legend.position = "bottom", axis.text.y = element_text(size = 7))
 
-dpn_lc <- lc_dt[trait == "DPN_noMHC_lenMatched"]
+dpn_lc <- symmetric[trait == "DPN" & model == "SNP_decile" & threshold == "p_adj_lt_0.005"]
 dpn_ns <- sprintf("NS (All q >= %.2f)",floor(100*min(dpn_lc$bh_q))/100)
 dpn_lc[, `:=`(cluster = factor(cluster, levels = levels(cts_lc$cluster)), sig = ifelse(bh_q<=.05,"BH q <= 0.05",dpn_ns))]
 p4c <- ggplot(dpn_lc, aes(x = z_score, y = cluster, fill = sig)) +
   geom_col(width = 0.72) + geom_vline(xintercept = 0, linewidth = 0.35) +
   scale_fill_manual(values = setNames(c("#7FB3D5","#C0392B"),c(dpn_ns,"BH q <= 0.05"))) +
-  labs(title = "DPN GWAS (Non-MHC, Length-Matched)", x = "Matched EWCE Z-score", y = NULL, fill = NULL) +
-  theme_pub() + theme(legend.position = "bottom", axis.text.y = element_blank(),
-                      panel.grid.major.y = element_line(color = "grey90", linetype = "dotted", linewidth = 0.35))
+  labs(title = "DPN: symmetric SNP-decile calibration", x = "SNP-Decile Matched Z-score", y = NULL, fill = NULL) +
+  theme_pub() + theme(legend.position = "bottom", axis.text.y = element_text(size = 7))
 
 # D: 28 CTS GWS x GSE250152 Compression DEG overlap
 ov28 <- fread(file.path(up_dir, "CTS_GWS_x_GSE250152_overlap.csv"))[1:min(18, .N)]
@@ -393,6 +416,7 @@ p4d <- ggplot(ov28, aes(x = lfc250, y = gene, fill = dir)) +
   geom_col(width = 0.68) + geom_vline(xintercept = 0, linewidth = 0.35) +
   scale_fill_manual(values = c("Up in Compression"="#C0392B","Down in Compression"="#2471A3")) +
   labs(title = "CTS GWS Genes Altered in GSE250152", x = "log2FC in Chronic Compression", y = NULL, fill = NULL) +
+  scale_y_discrete(breaks = levels(ov28$gene), labels = ital_axis(levels(ov28$gene))) +
   theme_pub() + theme(legend.position = "bottom")
 
 # E: CTS x DPN Direct Cross-Trait Coloc & Directional Concordance Summary
@@ -400,15 +424,29 @@ ct_col <- fread(file.path(PROJ, "results/phase2_pillar2/Pillar2_CTS_x_DPN_locus_
 ct_m <- melt(ct_col, id.vars = c("locus","lead_gene","in_mhc"), measure.vars = c("PP_H4","PP_H3"),
              variable.name = "Hyp", value.name = "PP")
 ct_m[, lbl := paste0(lead_gene, " (", locus, ")")]
+lbl_sorted <- sort(unique(ct_m$lbl))
 p4e <- ggplot(ct_m, aes(x = PP, y = lbl, fill = Hyp)) +
   geom_col(position = "dodge", width = 0.65) +
   scale_fill_manual(values = c("PP_H4"="#C0392B","PP_H3"="#8E44AD"), labels = c("PP.H4 (Shared)","PP.H3 (Distinct)")) +
   xlim(0, 1.05) +
   labs(title = "Direct CTS x DPN Locus Coloc", x = "Posterior Probability", y = NULL, fill = NULL) +
+  scale_y_discrete(breaks = lbl_sorted, labels = ital_axis_suffixed(lbl_sorted)) +
   theme_pub() + theme(legend.position = "bottom")
 
-fig4 <- ((p4b | p4c | p4a) / (p4d | p4e)) + plot_layout(heights = c(1.25, 0.95)) + plot_annotation(tag_levels = "A")
-save_fig(fig4, "Fig4_24Cluster_GWAS_LengthCorrected", 14.0, 9.0)
+block_plot <- function(tr) {
+  d <- symmetric[trait == tr & model == "physical_1Mb_block_mean" & threshold == "p_adj_lt_0.005"]
+  d[, cluster := factor(cluster, levels = levels(cts_lc$cluster))]
+  d[, sig := ifelse(bh_q <= .05, "BH q <= 0.05", "NS")]
+  ggplot(d, aes(z_score, cluster, fill = sig)) + geom_col(width = .72) +
+    geom_vline(xintercept = 0, linewidth = .35) +
+    scale_fill_manual(values = c("BH q <= 0.05"="#C0392B", "NS"="grey75")) +
+    labs(title = paste0(tr, ": 1-Mb physical-block sensitivity"),
+         x = "Block-matched specificity Z-score", y = NULL, fill = NULL) +
+    theme_pub() + theme(legend.position = "bottom", axis.text.y = element_text(size = 7))
+}
+fig4 <- ((p4b | p4c) / (block_plot("CTS") | block_plot("DPN")) / (p4d | p4e)) +
+  plot_layout(heights = c(1.1, 1.1, 1)) + plot_annotation(tag_levels = "A")
+save_fig(fig4, "Fig4_24Cluster_GWAS_LengthCorrected", 14.0, 12.0)
 
 # ==============================================================================
 # FIGURE 5 (5 panels A-E): GTEx Tibial Nerve Coloc + PXDN/PLOD1 LocusZoom Mirrors + 24-Cluster Expr
@@ -424,6 +462,7 @@ p5a <- ggplot(top_cts, aes(x = PP_H4, y = label, fill = is_deg)) +
   geom_text(aes(label = ifelse(is.na(peak_nerve_cluster), "", peak_nerve_cluster)), hjust = -0.12, size = 2.3, family = "Arial") +
   scale_fill_manual(values = c("Compression DEG"="#C0392B","Not DEG"="#5DADE2")) + xlim(0, 1.25) +
   labs(title = "CTS x GTEx Tibial Nerve (Non-MHC)", x = "PP.H4", y = NULL, fill = NULL) +
+  scale_y_discrete(breaks = levels(top_cts$label), labels = ital_axis_suffixed(levels(top_cts$label))) +
   theme_pub() + theme(legend.position = "bottom")
 
 top_dpn <- col_dt[trait == "DPN_x_TibialNerve" & PP_H4 >= 0.70][order(-PP_H4)][1:min(14, .N)]
@@ -434,6 +473,7 @@ p5b <- ggplot(top_dpn, aes(x = PP_H4, y = label, fill = region)) +
   geom_text(aes(label = ifelse(is.na(peak_nerve_cluster), "", peak_nerve_cluster)), hjust = -0.12, size = 2.3, family = "Arial") +
   scale_fill_manual(values = c("Non-MHC"="#C0392B","MHC (chr6)"="#8E44AD")) + xlim(0, 1.25) +
   labs(title = "DPN x GTEx Tibial Nerve Coloc", x = "PP.H4", y = NULL, fill = NULL) +
+  scale_y_discrete(breaks = levels(top_dpn$label), labels = ital_axis_suffixed(levels(top_dpn$label))) +
   theme_pub() + theme(legend.position = "bottom")
 
 make_mirror <- function(csv_path, title_str) {
@@ -457,8 +497,9 @@ choose_mirror <- function(tr) {
   z[order(-nominal_coverage_pct,-PP_H4)][1]
 }
 mc <- choose_mirror("CTS"); md <- choose_mirror("DPN")
-p5c <- make_mirror(file.path(up_dir,paste0("Mirror_",mc$gene,"_CTS_GTEx.csv")),sprintf("%s / CTS: H4=%.3f; nominal %.1f%%",mc$gene,mc$PP_H4,mc$nominal_coverage_pct))
-p5d <- make_mirror(file.path(up_dir,paste0("Mirror_",md$gene,"_DPN_GTEx.csv")),sprintf("%s / DPN: H4=%.3f; nominal %.1f%%",md$gene,md$PP_H4,md$nominal_coverage_pct))
+mirror_title <- function(g, tr, h4, cov) bquote(italic(.(g))*" / "*.(tr)*": H4="*.(sprintf("%.3f",h4))*"; nominal "*.(sprintf("%.1f%%",cov)))
+p5c <- make_mirror(file.path(up_dir,paste0("Mirror_",mc$gene,"_CTS_GTEx.csv")),mirror_title(mc$gene,"CTS",mc$PP_H4,mc$nominal_coverage_pct))
+p5d <- make_mirror(file.path(up_dir,paste0("Mirror_",md$gene,"_DPN_GTEx.csv")),mirror_title(md$gene,"DPN",md$PP_H4,md$nominal_coverage_pct))
 
 # E: 24-cluster expression profile of key colocalized eGenes in human sural nerve
 eg_show <- intersect(unique(col_dt[PP_H4>=.70&n_snps>=200,gene]),rownames(cl_log))
@@ -470,6 +511,7 @@ p5e <- ggplot(eg_dt, aes(x = Cluster, y = Gene, fill = Z_cap)) +
   geom_tile(color = "white", linewidth = 0.25) +
   scale_fill_gradient2(low = "#2471A3", mid = "white", high = "#C0392B", midpoint = 0) +
   labs(title = "Colocalized Tibial-Nerve eGenes Across Human Nerve Cells", x = NULL, y = NULL, fill = "Row Z") +
+  scale_y_discrete(breaks = levels(eg_dt$Gene), labels = ital_axis(levels(eg_dt$Gene))) +
   theme_pub() + theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 6.8))
 
 fig5 <- wrap_plots(p5a,p5b,p5c,p5d,p5e,design="ABC\nDEE") + plot_layout(heights = c(1.1, 1.0)) + plot_annotation(tag_levels = "A")
@@ -498,7 +540,10 @@ tm[, Marker := ifelse(Marker == "myelin_score", "Myelin (MPZ/MBP/PMP22)", "Repai
 p6b <- ggplot(tm, aes(x = state, y = Expr, fill = Marker)) +
   geom_boxplot(outlier.shape = NA, alpha = 0.8, position = position_dodge(0.75), width = 0.6) +
   geom_vline(xintercept = 3.5, linetype = "dotted", color = "grey40") +
-  scale_fill_manual(values = c("Myelin (MPZ/MBP/PMP22)"="#2471A3","Repair (NGFR/JUN/GAP43)"="#E67E22")) +
+  scale_fill_manual(values = c("Myelin (MPZ/MBP/PMP22)"="#2471A3","Repair (NGFR/JUN/GAP43)"="#E67E22"),
+                    labels = as.expression(list(
+                      bquote(paste("Myelin (", italic("MPZ/MBP/PMP22"), ")")),
+                      bquote(paste("Repair (", italic("NGFR/JUN/GAP43"), ")"))))) +
   labs(title = "Myelin Loss vs Repair Induction (PNP)", x = "Schwann State", y = "Mean log2CPM", fill = NULL) +
   theme_pub() + theme(legend.position = "bottom")
 
@@ -511,6 +556,9 @@ p6c <- ggplot(lr, aes(x = diff_PNP_minus_CTRL, y = pair, fill = sig)) +
   scale_fill_manual(values = c("BH q <= 0.05"="#C0392B","Nominal p <= 0.06; FDR NS"="#E67E22","NS"="grey75")) +
   guides(fill = guide_legend(nrow = 2)) +
   labs(title = "Barrier -> Schwann LR Crosstalk", x = "Interaction Shift (PNP - CTRL)", y = NULL, fill = NULL) +
+  scale_y_discrete(breaks = levels(lr$pair), labels = as.expression(lapply(levels(lr$pair), function(x) {
+    gg <- strsplit(x, " -> ")[[1]]; bquote(italic(.(gg[1]))*" -> "*italic(.(gg[2])))
+  }))) +
   theme_pub() + theme(legend.position = "bottom")
 
 # D: Unilateral TGFB2 (Barrier) vs TGFBR2 (Schwann) + Essen single-center (Argon Check 2!)
@@ -521,11 +569,20 @@ lr_u <- melt(lr_aud, id.vars = c("sample","pnp","center"),
 lr_u <- lr_u[Metric != "LR_TGFB2_TGFBR2" | center == "Essen"]
 lr_u[, Metric := factor(Metric, levels = c("TGFB2_barrier_logCPM","TGFBR2_schwann_logCPM","LR_TGFB2_TGFBR2"),
                         labels = c(sprintf("Barrier TGFB2\n(p=%.3g)",lr_tests[metric=="TGFB2_barrier_logCPM",p_value]),sprintf("Schwann TGFBR2\n(p=%.3g)",lr_tests[metric=="TGFBR2_schwann_logCPM",p_value]),sprintf("LR Coupling\n(Essen p=%.3g)",lr_tests[metric=="LR_Essen",p_value])))]
+# Italicize only the transcript symbols in the two-line axis labels; p-values stay roman.
+lr_metric_lv <- levels(lr_u$Metric)
+lr_metric_lab <- as.expression(lapply(lr_metric_lv, function(x) {
+  l2 <- sub("^[^\n]*\n", "", x)
+  if (grepl("TGFB2", x)) bquote(atop(paste("Barrier ", italic(TGFB2)), .(l2)))
+  else if (grepl("TGFBR2", x)) bquote(atop(paste("Schwann ", italic(TGFBR2)), .(l2)))
+  else bquote(atop("LR Coupling", .(l2)))
+}))
 p6d <- ggplot(lr_u, aes(x = Metric, y = Val, fill = pnp)) +
   geom_boxplot(outlier.shape = NA, alpha = 0.78, position = position_dodge(0.75), width = 0.58) +
   geom_point(position = position_jitterdodge(jitter.width = 0.1, dodge.width = 0.75), size = 0.9, alpha = 0.55) +
   scale_fill_manual(values = c("CTRL"="#5DADE2","PNP"="#C0392B")) +
   labs(title = "Unilateral Receptor Sensitization Audit", x = NULL, y = "Expression / LR Score", fill = NULL) +
+  scale_x_discrete(breaks = lr_metric_lv, labels = lr_metric_lab) +
   theme_pub() + theme(legend.position = "bottom")
 
 lr_nz <- lr_aud[pass_receiver_qc==TRUE]
@@ -535,7 +592,8 @@ p6e <- ggplot(lr_nz, aes(x = LR_TGFB2_TGFBR2, y = net45_score, color = pnp)) +
   geom_point(size = 2.2, alpha = 0.85) +
   geom_smooth(aes(group = 1), method = "lm", color = "black", linewidth = 0.6, linetype = "dashed", se = TRUE) +
   scale_color_manual(values = c("CTRL"="#5DADE2","PNP"="#C0392B")) +
-  labs(title = "TGFB2-TGFBR2 vs Schwann Pathology", subtitle=lr_label, x = "Donor LR_TGFB2_TGFBR2 Score", y = "Net 45-Gene Schwann Score", color = NULL) +
+  labs(title = as.expression(bquote(italic(TGFB2)*"–"*italic(TGFBR2)*" vs Schwann Pathology")), subtitle=lr_label,
+       x = as.expression(bquote("Donor LR_"*italic(TGFB2)*"–"*italic(TGFBR2)*" Score")), y = "Net 45-Gene Schwann Score", color = NULL) +
   theme_pub() + theme(legend.position = "bottom")
 
 kd_aud <- fread(file.path(PROJ, "results/phase2_strengthening/Argon_Check1_VirtualKD_CLR_and_WithinCase.csv"))
@@ -548,6 +606,7 @@ p6f <- ggplot(kd_show, aes(x = delta_within_PNP, y = gene, fill = grp)) +
   scale_fill_manual(values = c("Core45 Program Candidate"="#C0392B","GTEx eGene (Within-PNP q<=0.05)"="#2471A3","GTEx eGene (Within-PNP NS)"="grey75")) +
   guides(fill = guide_legend(nrow = 2)) +
   labs(title = sprintf("Within-PNP LOO Program Coupling (n=%d)",sum(meta285$pnp=="PNP")), x = "Program Coupling (-beta per 1-SD Expr, Within-PNP)", y = NULL, fill = NULL) +
+  scale_y_discrete(breaks = levels(kd_show$gene), labels = ital_axis(levels(kd_show$gene))) +
   theme_pub() + theme(legend.position = "bottom")
 
 fig6 <- wrap_plots(p6a,p6b,p6c,p6d,p6e,p6f,ncol=3) + plot_annotation(tag_levels = "A")

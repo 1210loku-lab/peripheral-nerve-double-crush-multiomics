@@ -1,0 +1,9 @@
+analysis,n,formula,design_rank,design_columns,rho_vs_primary,rho_vs_GSE250152,B,metric,observed,p_perm,q_BH,seed,exact_lower_bound
+sex_center,37,~sex + center + pnp,5,5,0.874634363713983,0.105768782943693,0,,,,,,
+sex_center_age,37,~sex + center + age + pnp,6,6,0.765149088257301,0.049753609313822,0,,,,,,
+all37_sex_stratified_10000,37,logCPM residualized ~ sex; donor labels permuted within sex,,,,,10000,rho,0.218935458243781,0.0670932906709329,0.0670932906709329,20261129,
+all37_sex_stratified_10000,37,logCPM residualized ~ sex; donor labels permuted within sex,,,,,10000,OR_up,2.32354723000684,0.062993700629937,0.0670932906709329,20261129,
+all37_sex_stratified_10000,37,logCPM residualized ~ sex; donor labels permuted within sex,,,,,10000,OR_dn,3.96874089490114,0.0493950604939506,0.0670932906709329,20261129,
+Essen_exact_sex_stratified,15,logCPM residualized ~ sex; donor labels permuted within sex,,,,,12,rho,0.129627864298456,0.25,0.25,20261129,0.0833333333333333
+Essen_exact_sex_stratified,15,logCPM residualized ~ sex; donor labels permuted within sex,,,,,12,OR_up,2.32354723000684,0.0833333333333333,0.25,20261129,0.0833333333333333
+Essen_exact_sex_stratified,15,logCPM residualized ~ sex; donor labels permuted within sex,,,,,12,OR_dn,2.54703795999631,0.166666666666667,0.25,20261129,0.0833333333333333

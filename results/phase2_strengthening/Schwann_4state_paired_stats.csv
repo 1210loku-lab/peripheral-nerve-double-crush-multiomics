@@ -1,0 +1,4 @@
+test,n,p_value,q_pairwise_BH
+damageSC_vs_mySC,21,9.5367431640625e-07,9.5367431640625e-07
+repairSC_vs_mySC,21,9.5367431640625e-07,9.5367431640625e-07
+Friedman_3state,21,1.07301946406467e-07,

@@ -1,0 +1,8 @@
+gsm,group,raw_barcodes,qc_cells,median_umi,median_genes,cell_annotation_available,Schwann_cells,mySC_cells,eligibility_conclusion
+GSM8239638,DPN,9368,9196,7081.5,2418,not_found_in_local_release,,,subgroup counts unknown; no reannotation performed
+GSM8239639,DPN,5204,5109,9812,2872,not_found_in_local_release,,,subgroup counts unknown; no reannotation performed
+GSM8239640,DPN,11052,11025,4933,2035,not_found_in_local_release,,,subgroup counts unknown; no reannotation performed
+GSM8239641,DPN,1724123,10826,6531,2214,not_found_in_local_release,,,subgroup counts unknown; no reannotation performed
+GSM8239642,TLA,3460,3450,8820.5,2662,not_found_in_local_release,,,subgroup counts unknown; no reannotation performed
+GSM8239643,TLA,10665,10620,2945,1363,not_found_in_local_release,,,subgroup counts unknown; no reannotation performed
+GSM8239644,TLA,11989,11930,2546.5,1096.5,not_found_in_local_release,,,subgroup counts unknown; no reannotation performed

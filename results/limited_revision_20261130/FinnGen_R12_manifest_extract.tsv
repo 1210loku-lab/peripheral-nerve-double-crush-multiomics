@@ -1,0 +1,3 @@
+phenocode	phenotype	category	num_cases	num_controls	path_bucket	path_https
+DM_NEUROPATHY	Diabetic neuropathy	Diabetes endpoints	3862	92612	gs://finngen-public-data-r12/summary_stats/release/finngen_R12_DM_NEUROPATHY.gz	https://storage.googleapis.com/finngen-public-data-r12/summary_stats/release/finngen_R12_DM_NEUROPATHY.gz
+G6_CARPTU	Carpal tunnel syndrome	VI Diseases of the nervous system (G6_)	31181	435371	gs://finngen-public-data-r12/summary_stats/release/finngen_R12_G6_CARPTU.gz	https://storage.googleapis.com/finngen-public-data-r12/summary_stats/release/finngen_R12_G6_CARPTU.gz

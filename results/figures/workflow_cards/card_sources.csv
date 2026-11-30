@@ -1,0 +1,7 @@
+figure,caption,source
+1,Compartment expression concordance,results/phase2_upgrade95/Compartment_Convergence_Summary.csv
+2,Composition-adjusted expression,results/phase2_pillar1/Gate3C_45gene_composition_adjusted_audit.csv
+3,Shared 45-gene program,results/phase2_pillar1/Gate3C_45gene_composition_adjusted_audit.csv
+4,Calibrated genetic enrichment,results/phase2_pillar2/Pillar2_24cluster_GWAS_enrichment_LD_BLOCK_SENSITIVITY.csv
+5,Tibial-nerve candidate eGenes,results/phase2_pillar2/Pillar2_GTEx_TibialNerve_coloc.csv
+6,Paired Schwann states,results/phase2_strengthening/Schwann_4state_paired_donors.csv

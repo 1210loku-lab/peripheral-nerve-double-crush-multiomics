@@ -1,0 +1,4 @@
+step,criterion,role
+prior_significant_pair_screen,CTS p<5e-8 or diabetic neuropathy p<1e-5 at GTEx v8 significant variant-gene pairs; compatible GRCh38 alleles,historical candidate discovery; not final colocalization evidence
+fixed_test_panel,225 genes overlapping that screen plus TGFB2; 226 stable Ensembl identifiers enumerated in companion table,complete analyzed membership; non-exhaustive panel
+full_region_tests,each fixed gene tested against both traits; TSS +/-500 kb; >=200 shared eligible SNPs; no association-p truncation,452 tests; default H4>=0.70 and separately reported conservative prior

@@ -1,0 +1,5 @@
+Compartment,p_value,label
+Stromal_Perineurial,0.000231397948668346,***
+Schwann,0.00498383975919402,**
+Immune_Macrophage,0.00649211167782527,**
+Vascular,0.21827545697788,ns
