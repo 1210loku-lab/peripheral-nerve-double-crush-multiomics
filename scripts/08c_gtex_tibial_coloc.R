@@ -1,17 +1,17 @@
 #!/usr/bin/env Rscript
-# Full, unfiltered regional statistics only. Legacy significant-pair results
+# Full, unfiltered regional statistics only. Sensitivity significant-pair results
 # are candidate discovery inputs, never colocalization evidence.
 suppressPackageStartupMessages({library(data.table); library(coloc); library(jsonlite)})
 PROJ <- "."
-out_dir <- file.path(PROJ,"results/phase2_pillar2")
+out_dir <- file.path(PROJ,"results/phase2_cluster24")
 up_dir <- file.path(PROJ,"results/phase2_upgrade95")
 cache <- file.path(PROJ,"data/processed/GTEx_v8/nominal_cache")
 dir.create(cache,recursive=TRUE,showWarnings=FALSE)
 eg <- fread(file.path(PROJ,"data/processed/GTEx_v8/GTEx_Analysis_v8_eQTL/Nerve_Tibial.v8.egenes.txt.gz"))
-base <- file.path(PROJ,"records/argon-execution-20261129/baseline")
-legacy_path <- file.path(base,"Pillar2_GTEx_TibialNerve_coloc.csv")
-if (!file.exists(legacy_path)) file.copy(file.path(out_dir,"Pillar2_GTEx_TibialNerve_coloc.csv"),legacy_path)
-legacy <- fread(legacy_path)
+base <- file.path(PROJ,"records/sensitivity-execution-20261129/baseline")
+sensitivity_path <- file.path(base,"Cluster24_GTEx_TibialNerve_coloc.csv")
+if (!file.exists(sensitivity_path)) file.copy(file.path(out_dir,"Cluster24_GTEx_TibialNerve_coloc.csv"),sensitivity_path)
+sensitivity <- fread(sensitivity_path)
 nominal_path <- file.path(cache,"QTD000286_candidates_nominal.tsv.gz")
 nominal <- fread(nominal_path)
 nominal[, gene_id := sub("\\..*$","",gene_id)]
@@ -24,9 +24,9 @@ candidates[, `:=`(start=pmax(1,tss-500000L),end=tss+500000L)]
 fwrite(candidates[,.(gene=gene_name,gene_id,chr,tss,start,end)],file.path(cache,"candidate_windows.csv"))
 # A single pass per trait; associative 1-Mb bins accelerate the unfiltered
 # stream. Exact TSS window restriction is applied again at gene-level below.
-legacy_ct <- file.path(base,"Pillar2_CTS_x_DPN_locus_coloc.csv")
-if (!file.exists(legacy_ct)) file.copy(file.path(out_dir,"Pillar2_CTS_x_DPN_locus_coloc.csv"),legacy_ct)
-cts_old <- fread(legacy_ct)
+sensitivity_ct <- file.path(base,"Cluster24_CTS_x_DPN_locus_coloc.csv")
+if (!file.exists(sensitivity_ct)) file.copy(file.path(out_dir,"Cluster24_CTS_x_DPN_locus_coloc.csv"),sensitivity_ct)
+cts_old <- fread(sensitivity_ct)
 loci <- cts_old$locus
 parse_locus <- function(x) {z<-tstrsplit(sub("Mb$","",sub("^chr","",x)),"_");data.table(chr=z[[1]],bin=as.integer(z[[2]]))}
 lb <- parse_locus(loci)
@@ -57,7 +57,7 @@ for(i in seq_len(nrow(lb))) {
   r2<-suppressMessages(coloc.abf(cc(a),cc(b),p12=5e-6))$summary
   rows[[i]]<-data.table(locus=loci[i],in_mhc=ch=="6"&lo<35e6&hi>25e6,n_snps=length(sn),lead_gene=a$nearest_genes[which.min(a$pval)],p_cts=min(a$pval),p_dpn=min(b$pval),PP_H1=r['PP.H1.abf'],PP_H2=r['PP.H2.abf'],PP_H3=r['PP.H3.abf'],PP_H4=r['PP.H4.abf'],PP_H4_p12_5e6=r2['PP.H4.abf'],analysis_status="full_region")
 }
-fwrite(rbindlist(rows),file.path(out_dir,"Pillar2_CTS_x_DPN_locus_coloc.csv"))
+fwrite(rbindlist(rows),file.path(out_dir,"Cluster24_CTS_x_DPN_locus_coloc.csv"))
 # Local complete, unfiltered nominal associations; exact stable Ensembl match.
 setnames(nominal,c("chromosome","position","ref","alt","beta","se","pvalue"),
  c("chr","pos","ref_eqtl","alt_eqtl","slope","slope_se","eqtl_p"))
@@ -98,7 +98,7 @@ r250<-fread(file.path(PROJ,"results/g3_signal/GSE250152_DESeq2_primary.csv"));rs
 cl<-fread(file.path(PROJ,"results/phase2_pillar1/GSE285983_24cluster_counts.csv"));mat<-as.matrix(cl[,-1,with=FALSE]);mat<-sweep(mat,2,pmax(colSums(mat),1),"/")
 peak<-setNames(colnames(mat)[max.col(mat,ties.method="first")],cl$gene)
 z[,`:=`(gse250152_lfc=r250$log2FoldChange[match(gene,r250$gene)],gse250152_q=r250$padj[match(gene,r250$gene)],schwann_lfc=rsc$log2FoldChange[match(gene,rsc$gene)],schwann_q=rsc$padj[match(gene,rsc$gene)],peak_nerve_cluster=peak[gene],primary_colocalized=PP_H4>=.70)]
-fwrite(z,file.path(out_dir,"Pillar2_GTEx_TibialNerve_coloc.csv"))
+fwrite(z,file.path(out_dir,"Cluster24_GTEx_TibialNerve_coloc.csv"))
 
 fwrite(rbindlist(mirrors),file.path(up_dir,"Mirror_nominal_coverage.csv"))
 fwrite(data.table(gene=candidates$gene_name,status="complete_local_nominal",source=nominal_path),file.path(cache,"download_status.csv"))

@@ -1,0 +1,10 @@
+arg<-grep('^--file=',commandArgs(),value=TRUE);sd<-dirname(normalizePath(sub('^--file=','',arg[1])))
+source(file.path(sd,'47d_multitissue_coloc.R'))
+set.seed(47);n<-300L;b<-rnorm(n,0,.005);b[150]<-.3
+f<-data.table(chr='1',pos=seq_len(n),ref='A',alt='G',rsids=paste0('rs',seq_len(n)),pval=2*pnorm(-abs(b/.02)),beta=b,sebeta=.02,af_alt=.3,snp=paste('1',seq_len(n),'A','G',sep=':'))
+q<-data.table(chromosome='1',position=seq_len(n),ref='A',alt='G',beta=b,se=.02,pvalue=2*pnorm(-abs(b/.02)),maf=.3)
+w<-data.table(gene_chr='1',start=1,end=300)
+a<-run_coloc(f,q,w,532);stopifnot(a$n_snps==300,a$analysis_status=='complete',a$PP_H4>.7)
+q[,`:=`(ref='G',alt='A',beta=-beta)];b1<-run_coloc(f,q,w,532);stopifnot(abs(a$PP_H4-b1$PP_H4)<1e-12)
+z<-run_coloc(f,q[1:199],w,532);stopifnot(z$analysis_status=='insufficient_overlap',is.na(z$PP_H4),z$n_snps==199)
+cat('PASS: shared signal, allele reversal invariance, minimum 200 SNP gate\n')

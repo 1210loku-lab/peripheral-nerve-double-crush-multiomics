@@ -1,11 +1,16 @@
 {
-  "title": "Code and summary tables: Compartment-resolved Schwann cell remodeling and tibial-nerve eGenes nominate a molecular substrate for double-crush vulnerability",
+  "title": "Code and summary tables: Tibial-nerve expression genetics prioritize carpal tunnel syndrome susceptibility genes with shared myelinating Schwann remodeling in nerve compression and polyneuropathy",
   "upload_type": "software",
-  "description": "Reproducible R and Python analysis scripts and summary CSV tables integrating human chronic nerve compression RNA-seq (GSE250152), human sural nerve snRNA-seq (GSE285983), FinnGen R12 CTS/DPN GWAS, and full-region GTEx v8 tibial-nerve cis-eQTL colocalization (QTD000286).",
+  "description": "Reproducible R and Python analysis scripts and summary CSV tables integrating FinnGen R12 CTS/DPN/tarsal-tunnel GWAS, GTEx v8 tibial-nerve cis-eQTLs and 96-gene full-region colocalization (eQTL Catalogue QTD000286), human chronic nerve compression RNA-seq (GSE250152), and human sural nerve snRNA-seq (GSE285983).",
   "creators": [
     {"name": "Li, Mingyang", "orcid": "0000-0001-9283-4384", "affiliation": "Department of Neurosurgery, Third Affiliated Hospital of Sun Yat-Sen University"},
+    {"name": "Huo, Qingyi", "affiliation": "Department of Neurosurgery, Third Affiliated Hospital of Sun Yat-Sen University"},
+    {"name": "Wu, Zhimin", "affiliation": "Department of Neurosurgery, Third Affiliated Hospital of Sun Yat-Sen University"},
+    {"name": "Huang, Lixin", "affiliation": "Department of Neurosurgery, Third Affiliated Hospital of Sun Yat-Sen University"},
+    {"name": "Sun, Tao", "affiliation": "Department of Neurosurgery, Third Affiliated Hospital of Sun Yat-Sen University"},
+    {"name": "Zhao, Yibo", "affiliation": "Department of Neurosurgery, Third Affiliated Hospital of Sun Yat-Sen University"},
     {"name": "Wang, Hui", "affiliation": "Department of Neurosurgery, Third Affiliated Hospital of Sun Yat-Sen University"}
   ],
   "license": "MIT",
-  "keywords": ["Schwann cells", "peripheral nerve compression", "diabetic polyneuropathy", "double-crush vulnerability", "colocalization", "single-nucleus RNA-seq"]
+  "keywords": ["carpal tunnel syndrome", "colocalization", "Mendelian randomization", "eQTL", "Schwann cells", "peripheral nerve"]
 }

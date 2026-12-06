@@ -173,7 +173,7 @@ print(prog_df[, .(n = .N, mean_up30 = round(mean(score_up30), 3),
                   mean_dn15 = round(mean(score_dn15), 3),
                   mean_net45 = round(mean(score_net45), 3)), by = level2][order(-mean_net45)])
 
-# 4. BayesPrism (key=NULL, Argon ARG-06 compliant!) Deconvolution of GSE250152 + Composition-Adjusted Regression (Gate 3C!)
+# 4. BayesPrism (key=NULL, Sensitivity ARG-06 compliant!) Deconvolution of GSE250152 + Composition-Adjusted Regression (CLR!)
 cat("\n=== 4. BAYESPRISM (key=NULL) DECONVOLUTION OF GSE250152 & GATE 3C COMPOSITION ADJUSTMENT ===\n")
 raw250 <- fread(file.path(PROJ, "data/raw/GSE250152/GSE250152_ens_genes_toc_all.csv.gz"))
 m250 <- fread(file.path(PROJ, "data/processed/GSE250152_metadata_clean.csv"))
@@ -195,7 +195,7 @@ keep_g_ref <- !duplicated(genes_ref)
 sc_ref_sparse <- sc_ref_sparse[keep_g_ref, , drop = FALSE]
 rownames(sc_ref_sparse) <- genes_ref[keep_g_ref]
 
-# Apply Argon ARG-06 blacklist to common genes
+# Apply Sensitivity ARG-06 blacklist to common genes
 common_bp <- intersect(rownames(cnt250_sym), rownames(sc_ref_sparse))
 common_bp <- common_bp[!grepl("^MT-|^RPL|^RPS|^MALAT1$|^NEAT1$|^ACTA1$|^MYH|^TNNT|^ADIPOQ$|^PLIN1$|^LEP$|^KRT1$|^KRT10$", common_bp)]
 cat(sprintf("BayesPrism reference: %d cells x %d clean protein-coding genes (4 macro-compartments)\n", ncol(sc_ref_sparse), length(common_bp)))
@@ -223,7 +223,7 @@ for (col in colnames(theta)) {
               col, 100 * mean(v_c), 100 * mean(v_0), wt$p.value))
 }
 
-# Gate 3C: Composition-Adjusted Regression (CLR-transformed 3 macro-compartments to avoid sum-to-1 collinearity, ARG-03!)
+# CLR: Composition-Adjusted Regression (CLR-transformed 3 macro-compartments to avoid sum-to-1 collinearity, ARG-03!)
 clr_mat <- log(pmax(theta, 1e-4))
 clr_mat <- clr_mat - rowMeans(clr_mat)
 df_reg <- data.frame(
@@ -236,7 +236,7 @@ df_reg <- data.frame(
 # Check VIF of disease with CLR composition covariates
 lm_vif <- lm(as.numeric(disease == "Compression") ~ sex + clr_Schwann + clr_Stromal + clr_Immune, data = df_reg)
 vif_disease <- 1 / (1 - summary(lm_vif)$r.squared)
-cat(sprintf("\nGate 3C Collinearity Audit: VIF(disease | sex + 3 CLR macro-compartments) = %.2f\n", vif_disease))
+cat(sprintf("\nCLR Collinearity Audit: VIF(disease | sex + 3 CLR macro-compartments) = %.2f\n", vif_disease))
 
 # Compare unadjusted (~ sex + disease) vs composition-adjusted (~ sex + clr_Schwann + clr_Stromal + clr_Immune + disease) on the 45 concordant Schwann genes!
 dge250 <- calcNormFactors(DGEList(counts = cnt250_sym[res250$gene, ]))
@@ -257,8 +257,8 @@ comp45 <- data.table(
   same_sign = sign(tt_unadj[g45, "logFC"]) == sign(tt_adj[g45, "logFC"]),
   retention = abs(tt_adj[g45, "logFC"]) / pmax(abs(tt_unadj[g45, "logFC"]), 1e-6)
 )
-fwrite(comp45, file.path(out_dir, "Gate3C_45gene_composition_adjusted_audit.csv"))
-cat(sprintf("Gate 3C 45-Gene Audit: same_sign=%.1f%% (%d/%d) | median effect retention=%.2f | median VIF=%.2f\n",
+fwrite(comp45, file.path(out_dir, "CLR_45gene_composition_adjusted_audit.csv"))
+cat(sprintf("CLR 45-Gene Audit: same_sign=%.1f%% (%d/%d) | median effect retention=%.2f | median VIF=%.2f\n",
             100 * mean(comp45$same_sign), sum(comp45$same_sign), nrow(comp45),
             median(comp45$retention), vif_disease))
 

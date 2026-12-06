@@ -2,7 +2,7 @@ import gzip, csv, math, os
 from collections import defaultdict
 
 PROJ = "."
-out_dir = f"{PROJ}/results/phase2_pillar2"
+out_dir = f"{PROJ}/results/phase2_cluster24"
 os.makedirs(out_dir, exist_ok=True)
 
 # 1. Load 24-cluster counts from GSE285983 (365,708 nuclei!) and compute specificity (CPM -> row-normalized specificity S_{g,c})
@@ -111,8 +111,8 @@ res_all += enrich_24(cts_nomhc, "CTS_noMHC", 1e-5, B=2000)
 res_all += enrich_24(dpn_all, "DPN_all", 1e-3, B=2000)
 res_all += enrich_24(dpn_nomhc, "DPN_noMHC", 1e-3, B=2000)
 
-with open(f"{out_dir}/Pillar2_24cluster_GWAS_enrichment.csv", "w", newline="") as f:
+with open(f"{out_dir}/Cluster24_GWAS_enrichment.csv", "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["cluster", "trait", "n_risk_genes", "obs_mean_spec", "null_mean_spec", "z_score", "p_emp", "bh_q"])
     w.writerows(res_all)
-print("\nSaved Pillar2_24cluster_GWAS_enrichment.csv!")
+print("\nSaved Cluster24_GWAS_enrichment.csv!")

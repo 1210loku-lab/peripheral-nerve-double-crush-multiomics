@@ -5,7 +5,7 @@ import csv, gzip, json
 from pathlib import Path
 from collections import defaultdict
 import numpy as np
-P=Path(__file__).resolve().parents[1]; O=P/'results/phase2_pillar2'; O.mkdir(exist_ok=True)
+P=Path(__file__).resolve().parents[1]; O=P/'results/phase2_cluster24'; O.mkdir(exist_ok=True)
 B=10000; SEED=20261129
 with (P/'results/phase2_pillar1/GSE285983_24cluster_counts.csv').open() as f:
     r=csv.reader(f); clusters=next(r)[1:]; raw={x[0]:list(map(float,x[1:])) for x in r if sum(map(float,x[1:]))>=50}
@@ -58,7 +58,7 @@ for tr,d in dat.items():
     padj={g:min(1,mp[g]*max(1,ns[g]/20)) for g in ns}
     # Keep original asymmetric model explicitly as background, now 10k.
     old=.005 if tr=='CTS' else .05
-    rows=enrich(values,ns,[g for g in ns if padj[g]<old],tr+'_noMHC_lenMatched','SNP_decile','legacy_'+str(old)); main+=rows
+    rows=enrich(values,ns,[g for g in ns if padj[g]<old],tr+'_noMHC_lenMatched','SNP_decile','sensitivity_'+str(old)); main+=rows
     bv=defaultdict(list); bs=defaultdict(int)
     for g in ns: bv[lead[g][2]].append(spec[g]); bs[lead[g][2]]=d['block_ns'][lead[g][2]]
     block_values={k:np.mean(v,axis=0) for k,v in bv.items()}
@@ -74,5 +74,5 @@ for tr,d in dat.items():
 def write(name,rows):
     with (O/name).open('w') as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-write('Pillar2_24cluster_GWAS_enrichment_LENGTH_CORRECTED.csv',main)
-write('Pillar2_24cluster_GWAS_enrichment_LD_BLOCK_SENSITIVITY.csv',sensitivity)
+write('Cluster24_GWAS_enrichment_LENGTH_CORRECTED.csv',main)
+write('Cluster24_GWAS_enrichment_LD_BLOCK_SENSITIVITY.csv',sensitivity)

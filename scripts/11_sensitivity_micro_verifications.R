@@ -9,7 +9,7 @@ suppressPackageStartupMessages({
 PROJ <- "."
 out_dir <- file.path(PROJ, "results/phase2_strengthening")
 
-cat("=== ARGON MICRO-VERIFICATION 1: LOO PROGRAM COUPLING WITH CLR COMPOSITION & WITHIN-CASE SENSITIVITY ===\n")
+cat("=== SENSITIVITY MICRO-VERIFICATION 1: LOO PROGRAM COUPLING WITH CLR COMPOSITION & WITHIN-CASE SENSITIVITY ===\n")
 # Load GSE250152 raw counts + BayesPrism CLR fractions + metadata
 raw250 <- fread(file.path(PROJ, "data/raw/GSE250152/GSE250152_ens_genes_toc_all.csv.gz"))
 m250 <- fread(file.path(PROJ, "data/processed/GSE250152_metadata_clean.csv"))
@@ -33,10 +33,10 @@ clr285 <- log(pmax(p_mat, 1e-4)); clr285 <- clr285 - rowMeans(clr285)
 dm285[, `:=`(clr_SC = clr285[,1], clr_Peri = clr285[,2], clr_Imm = clr285[,3])]
 
 # Only full-region, adequately dense colocalizations may enter the eGene set.
-col_tab <- fread(file.path(PROJ, "results/phase2_pillar2/Pillar2_GTEx_TibialNerve_coloc.csv"))
+col_tab <- fread(file.path(PROJ, "results/phase2_cluster24/Cluster24_GTEx_TibialNerve_coloc.csv"))
 coloc_ready <- all(c("analysis_status", "PP_H4_p12_5e6") %in% names(col_tab))
 surviving_egenes <- if (coloc_ready) unique(col_tab[analysis_status == "full_region" & n_snps >= 200 & PP_H4 >= 0.70 & in_mhc == FALSE, gene]) else character()
-if (!coloc_ready) warning("Block A unavailable: LOO includes Core45 candidates only; no eGene status inferred from legacy truncated coloc")
+if (!coloc_ready) warning("Block A unavailable: LOO includes Core45 candidates only; no eGene status inferred from sensitivity truncated coloc")
 cand_hubs <- intersect(unique(c("CNR1","TGFBI","TRIO","CD109","CTSS","ETS1","CTSB","GSN","DAB2", surviving_egenes)), rownames(z_sc))
 rows_kd <- list()
 for (g in cand_hubs) {
@@ -61,13 +61,13 @@ for (g in cand_hubs) {
 }
 kd_tab <- rbindlist(rows_kd)
 kd_tab[, `:=`(q_base = p.adjust(p_base, "BH"), q_adj = p.adjust(p_adj_pnp_CLR, "BH"), q_within = p.adjust(p_within_PNP, "BH"))]
-fwrite(kd_tab, file.path(out_dir, "Argon_Check1_VirtualKD_CLR_and_WithinCase.csv"))
+fwrite(kd_tab, file.path(out_dir, "Sensitivity_Check1_VirtualKD_CLR_and_WithinCase.csv"))
 print(kd_tab[, .(gene, role, d_base=round(delta_base,2), d_adj=round(delta_adj_pnp_CLR,2), q_adj=signif(q_adj,2),
                  d_inPNP=round(delta_within_PNP,2), q_inPNP=signif(q_within,2))])
 
 if ("--loo-only" %in% commandArgs(TRUE)) quit(save="no", status=0)
 
-cat("\n=== ARGON MICRO-VERIFICATION 2: UNILATERAL TGFB2 / TGFBR2, ESSEN SINGLE-CENTER & CORRELATION WITH NET45 ===\n")
+cat("\n=== SENSITIVITY MICRO-VERIFICATION 2: UNILATERAL TGFB2 / TGFBR2, ESSEN SINGLE-CENTER & CORRELATION WITH NET45 ===\n")
 # Load Barrier sender & Schwann receiver logCPM directly from GSE285983 H5s (fast targeted 2-gene check)
 ext_dir <- file.path(PROJ, "data/processed/GSE285983_raw_extracted")
 meta_nuc <- fread(file.path(PROJ, "data/raw/GSE285983/GSE285983_metadata_all.csv.gz"))
@@ -108,7 +108,7 @@ lr_audit <- data.table(
   LR_TGFB2_TGFBR2 = lr_score[dm285$sample],
   net45_score = net45_all$score_net45[match(dm285$sample, net45_all$sample)]
 )
-fwrite(lr_audit, file.path(out_dir, "Argon_Check2_TGFB2_TGFBR2_unilateral_and_Essen.csv"))
+fwrite(lr_audit, file.path(out_dir, "Sensitivity_Check2_TGFB2_TGFBR2_unilateral_and_Essen.csv"))
 
 w_lg <- wilcox.test(TGFB2_barrier_logCPM ~ pnp, data = lr_audit)
 w_rc <- wilcox.test(TGFBR2_schwann_logCPM ~ pnp, data = lr_audit)
@@ -137,10 +137,10 @@ lr_summary <- rbindlist(lapply(names(lr_sets), function(nm) {
   data.table(subset = nm, n = nrow(d), rho = unname(cr$estimate), p_value = cr$p.value,
              receiver_min_nuclei = ifelse(grepl("^QC", nm), 10L, 0L), method = cr$method)
 }))
-fwrite(lr_summary, file.path(out_dir, "Argon_Check2_LR_Correlations_Summary.csv"))
+fwrite(lr_summary, file.path(out_dir, "Sensitivity_Check2_LR_Correlations_Summary.csv"))
 fwrite(data.table(metric = c("TGFB2_barrier_logCPM", "TGFBR2_schwann_logCPM", "LR_Essen"),
                   p_value = c(w_lg$p.value, w_rc$p.value, w_es$p.value)),
-       file.path(out_dir, "Argon_Check2_Unilateral_Tests.csv"))
+       file.path(out_dir, "Sensitivity_Check2_Unilateral_Tests.csv"))
 print(lr_summary)
 stopifnot(nrow(lr_audit[pass_receiver_qc == FALSE]) == 1, lr_audit[pass_receiver_qc == FALSE, sample] == "S29")
 traj <- fread(file.path(out_dir, "Schwann_4state_trajectory_45gene_scores.csv"))

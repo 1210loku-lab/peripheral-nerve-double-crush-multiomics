@@ -98,7 +98,7 @@ fwrite(fg8_all, file.path(up_dir, "Consensus_8Signatures_GSEA.csv"))
 
 # Complete nominal mirrors have one owner: script 08c. Never regenerate
 # mirrors from signif_variant_gene_pairs here.
-source(file.path(PROJ, "scripts/argon_center_permutations.R"))
+source(file.path(PROJ, "scripts/sensitivity_center_permutations.R"))
 
 cat("\n=== 4. CTS GWS (28 OVERLAP) x GSE250152 DEG TABLE ===\n")
 # Quick extract of the 28 overlapping CTS GWS genes + their GSE250152 LFC/q
@@ -181,13 +181,13 @@ ann<-list()
 add_ann<-function(key,value) ann[[length(ann)+1]]<<-data.table(annotation_id=key,label=gsub("\n", "\\n", value, fixed=TRUE))
 add_ann("female",sprintf("Spearman rho = %.3f",cor(sens_f$stat_primary,sens_f$stat_female,method="spearman")))
 add_ann("Essen",sprintf("Spearman rho = %+.3f\nSingle-Center Sensitivity (Essen, n=%d)",cor(sens_es$stat_all37,sens_es$stat_essen,method="spearman"),nrow(dm_es)))
-gc<-fread(file.path(PROJ,"results/phase2_pillar1/Gate3C_45gene_composition_adjusted_audit.csv"))
+gc<-fread(file.path(PROJ,"results/phase2_pillar1/CLR_45gene_composition_adjusted_audit.csv"))
 add_ann("CLR",sprintf("%.1f%% (%d/%d) same sign\nMedian effect retention = %.3f",100*mean(gc$same_sign),sum(gc$same_sign),nrow(gc),median(gc$retention)))
 fwrite(rbindlist(ann),file.path(up_dir,"Figure_Annotation_Labels.csv"))
 frac<-fread(file.path(PROJ,"results/phase2_pillar1/GSE250152_BayesPrism_fractions.csv"))
 frac_test<-rbindlist(lapply(c("Stromal_Perineurial","Schwann","Immune_Macrophage","Vascular"),function(nm) data.table(Compartment=nm,p_value=wilcox.test(frac[[nm]]~frac$disease)$p.value)))
 frac_test[,label:=fifelse(p_value<.001,"***",fifelse(p_value<.01,"**",fifelse(p_value<.05,"*","ns")))]
 fwrite(frac_test,file.path(up_dir,"BayesPrism_Fraction_Tests.csv"))
-source(file.path(PROJ,"scripts/argon_xenium_audit.R"))
+source(file.path(PROJ,"scripts/sensitivity_xenium_audit.R"))
 
 cat("Data generation complete; external-source status is recorded separately.\n")

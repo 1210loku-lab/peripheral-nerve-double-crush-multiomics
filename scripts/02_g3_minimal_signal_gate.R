@@ -118,7 +118,7 @@ print(table(m148$dmfd_class, m148$sex_inferred))
 write.csv(m250, file.path(PROJ, "data/processed/GSE250152_metadata_clean.csv"), row.names = FALSE)
 write.csv(m148, file.path(PROJ, "data/processed/GSE148059_metadata_clean.csv"), row.names = FALSE)
 
-# 2. Apply Argon blacklist & common protein-coding gene universe U (ARG-06, ARG-09)
+# 2. Apply Sensitivity blacklist & common protein-coding gene universe U (ARG-06, ARG-09)
 chr_map <- AnnotationDbi::select(org.Hs.eg.db, keys = unique(rownames(cnt250_sym)),
                                  keytype = "SYMBOL", columns = c("CHR", "GENETYPE"))
 chr_map <- chr_map[!duplicated(chr_map$SYMBOL), ]

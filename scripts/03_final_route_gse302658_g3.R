@@ -9,7 +9,7 @@ suppressPackageStartupMessages({
 
 set.seed(20261129)
 PROJ <- "."
-out_dir <- file.path(PROJ, "results/g3_routeB_GSE302658")
+out_dir <- file.path(PROJ, "results/g3_gse302658_audit")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 cat("=== 1. PARSING GSE302658 CLINICAL METADATA ===\n")
@@ -158,4 +158,4 @@ cat(sprintf("  Delta-Expr vs Delta-NRS (n=%d): BH<=0.05: %d | BH<=0.10: %d | nom
             nrow(pc_ok), sum(tt_d$adj.P.Val <= 0.05), sum(tt_d$adj.P.Val <= 0.10), sum(tt_d$P.Value <= 0.05),
             ifelse(is.na(tt_d$symbol[1]), rownames(tt_d)[1], tt_d$symbol[1]), tt_d$adj.P.Val[1]))
 fwrite(as.data.table(tt_d, keep.rownames = "ensembl"), file.path(out_dir, "B3_delta_expr_vs_delta_nrs.csv"))
-cat("\nDONE Route B G3!\n")
+cat("\nDONE final route G3!\n")

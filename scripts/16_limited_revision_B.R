@@ -58,7 +58,7 @@ fwrite(data.table(gene=U,compression_up=us,compression_down=ds),file.path(O,"myS
 fwrite(dm[,.(sample,sex,pnp,center,age,mySC)],file.path(O,"mySC_permutation_donors.csv"))
 print(summary)
 # Nested score comparison: consume frozen scores, never reconstruct or refit them.
-lr<-read("results/phase2_strengthening/Argon_Check2_TGFB2_TGFBR2_unilateral_and_Essen.csv")
+lr<-read("results/phase2_strengthening/Sensitivity_Check2_TGFB2_TGFBR2_unilateral_and_Essen.csv")
 scores<-read("results/phase2_pillar1/GSE285983_donor_45gene_Schwann_scores.csv")
 lr<-merge(lr,scores[,.(sample,sex,score_net45)],by="sample")
 stopifnot(max(abs(lr$net45_score-lr$score_net45))<1e-10)

@@ -1,14 +1,24 @@
 cff-version: 1.2.0
 message: "If you use these analysis scripts, please cite this repository and the accompanying manuscript."
-title: "Compartment-resolved Schwann cell remodeling and tibial-nerve eGenes nominate a molecular substrate for double-crush vulnerability"
+title: "Tibial-nerve expression genetics prioritize carpal tunnel syndrome susceptibility genes with shared myelinating Schwann remodeling in nerve compression and polyneuropathy"
 authors:
   - family-names: Li
     given-names: Mingyang
     orcid: "https://orcid.org/0000-0001-9283-4384"
+  - family-names: Huo
+    given-names: Qingyi
+  - family-names: Wu
+    given-names: Zhimin
+  - family-names: Huang
+    given-names: Lixin
+  - family-names: Sun
+    given-names: Tao
+  - family-names: Zhao
+    given-names: Yibo
   - family-names: Wang
     given-names: Hui
 repository-code: "https://github.com/1210loku-lab/peripheral-nerve-double-crush-multiomics"
 license: MIT
-
-date-released: "2026-11-30"
+version: "2.0.0"
+date-released: "2026-12-06"
 doi: "10.5281/zenodo.24674305"
